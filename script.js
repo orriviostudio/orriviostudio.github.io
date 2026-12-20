@@ -1,22 +1,33 @@
-const toggle = document.querySelector('.menu-toggle');
-const nav = document.querySelector('.nav');
-toggle.addEventListener('click', () => {
-  const isOpen = nav.classList.toggle('open');
-  toggle.setAttribute('aria-expanded', String(isOpen));
-});
-nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-  nav.classList.remove('open');
-  toggle.setAttribute('aria-expanded', 'false');
-}));
-document.getElementById('year').textContent = new Date().getFullYear();
+const menuButton = document.querySelector('.menu-button');
+const nav = document.querySelector('.site-nav');
 
-document.getElementById('contactForm').addEventListener('submit', event => {
-  event.preventDefault();
-  const form = new FormData(event.currentTarget);
-  const subject = encodeURIComponent('Website inquiry — Orrivio Studio');
-  const body = encodeURIComponent(
-    `Name: ${form.get('name')}\nEmail: ${form.get('email')}\nService: ${form.get('service')}\n\nProject details:\n${form.get('message')}`
-  );
-  // Replace the placeholder below with your real business email before publishing.
-  window.location.href = `mailto:YOUR_EMAIL@example.com?subject=${subject}&body=${body}`;
-});
+if (menuButton && nav) {
+  menuButton.addEventListener('click', () => {
+    const open = menuButton.getAttribute('aria-expanded') !== 'true';
+    menuButton.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('is-open', open);
+  });
+
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    menuButton.setAttribute('aria-expanded', 'false');
+    nav.classList.remove('is-open');
+  }));
+}
+
+const year = document.getElementById('year');
+if (year) year.textContent = new Date().getFullYear();
+
+// Subtle entrance motion; content remains visible when reduced motion is preferred.
+const revealItems = document.querySelectorAll('.manifesto-content, .section-heading, .project, .service-row, .steps article, .closing-content');
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  revealItems.forEach(item => item.classList.add('reveal'));
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealItems.forEach(item => observer.observe(item));
+}
